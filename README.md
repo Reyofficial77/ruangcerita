@@ -67,6 +67,10 @@ ruangcerita/
    OPS_DATABASE_URL="postgresql://..."
 
    AUTH_SECRET="..."
+   # Auth.js v5 (recommended)
+   AUTH_GOOGLE_ID="..."
+   AUTH_GOOGLE_SECRET="..."
+   # Or keep the legacy names supported by this project
    GOOGLE_CLIENT_ID="..."
    GOOGLE_CLIENT_SECRET="..."
    ```
