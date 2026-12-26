@@ -1,15 +1,37 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import StoryForm, { field } from "@/components/StoryForm";
+import ShareStoryButton from "@/components/ShareStoryButton";
 import { addComment, deleteStory, reportStory, toggleSupport, updateStory } from "@/lib/actions";
 import { db, viewer } from "@/lib/db";
 
-export const metadata = { title: "Cerita", robots: { index: false } };
-
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ dilaporkan?: string }> };
 
-export default async function Page({ params, searchParams }: Props) {
+async function getStoryId(params: Props["params"]) {
   const id = Number((await params).id);
-  if (!Number.isInteger(id) || id < 1 || id > 2147483647) notFound();
+  return Number.isInteger(id) && id > 0 && id <= 2147483647 ? id : null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = await getStoryId(params);
+  if (!id) return { title: "Cerita tidak ditemukan", robots: { index: false, follow: false } };
+  const sql = await db();
+  const [s] = await sql`SELECT title, content, category, private FROM stories WHERE id = ${id}`;
+  if (!s) return { title: "Cerita tidak ditemukan", robots: { index: false, follow: false } };
+  if (s.private) return { title: "Cerita privat", robots: { index: false, follow: false } };
+  const description = String(s.content).replace(/\s+/g, " ").slice(0, 160);
+  return {
+    title: s.title,
+    description,
+    openGraph: { type: "article", title: s.title, description, siteName: "RuangCerita" },
+    twitter: { card: "summary", title: s.title, description },
+  };
+}
+
+export default async function Page({ params, searchParams }: Props) {
+  const id = await getStoryId(params);
+  if (!id) notFound();
   const me = await viewer();
   const sql = await db();
   const [s] = await sql`SELECT s.*, a.n FROM stories s JOIN actors a ON a.owner = s.owner
@@ -21,19 +43,32 @@ export default async function Page({ params, searchParams }: Props) {
   const story = { id, title: s.title, content: s.content, category: s.category, private: s.private };
 
   return (
-    <article className="mx-auto max-w-[680px] space-y-6 break-words">
-      <h1 className="text-2xl font-bold">{s.title}</h1>
-      <p className="text-[13px] text-text-muted">@user{s.n} · {s.category} · {s.private ? "privat" : "publik"}</p>
-      <p className="whitespace-pre-wrap font-serif text-[17px] leading-[1.8]">{s.content}</p>
-      <form action={toggleSupport}>
-        {hidden}
-        <button className={`btn btn-secondary ${Number(mine) ? "border-accent text-accent" : ""}`} aria-pressed={Number(mine) > 0}>
-          Dukung · {total}
-        </button>
-      </form>
+    <article className="mx-auto max-w-[680px] break-words">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <Link href="/cerita" className="text-sm font-semibold text-text-muted hover:text-accent">← Kembali ke Cerita</Link>
+        { !s.private && <ShareStoryButton storyId={id} /> }
+      </div>
+      <div className="mb-4 flex items-center gap-3 text-sm text-text-muted">
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-muted text-xs font-bold text-accent" aria-hidden="true">RC</span>
+        <div>
+          <p className="font-semibold text-text">@user{s.n}</p>
+          <p>{s.category} · {s.private ? "Privat" : "Publik"}</p>
+        </div>
+      </div>
+      <h1 className="text-2xl font-bold leading-tight tracking-tight">{s.title}</h1>
+      <p className="mt-5 whitespace-pre-wrap font-serif text-[18px] leading-[1.85]">{s.content}</p>
+      <div className="my-6 flex flex-wrap items-center gap-3 border-y border-border py-3">
+        <form action={toggleSupport}>
+          {hidden}
+          <button className={`btn btn-secondary ${Number(mine) ? "border-accent text-accent" : ""}`} aria-pressed={Number(mine) > 0}>
+            ♡ Dukung · {total}
+          </button>
+        </form>
+        {!s.private && <ShareStoryButton storyId={id} />}
+      </div>
 
       {s.owner === me && (
-        <div className="space-y-3">
+        <div className="mb-8 space-y-3">
           <details>
             <summary className="btn btn-secondary">Ubah cerita</summary>
             <div className="mt-4"><StoryForm action={updateStory} story={story} label="Simpan" /></div>
@@ -45,28 +80,31 @@ export default async function Page({ params, searchParams }: Props) {
         </div>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Komentar</h2>
-        {!comments.length && <p className="text-text-muted">Belum ada komentar.</p>}
+      <section id="komentar" className="mt-8 space-y-4 border-t border-border pt-6">
+        <h2 className="text-xl font-semibold">Tanggapan</h2>
+        {!comments.length && <p className="text-text-muted">Belum ada tanggapan. Kamu bisa menjadi yang pertama hadir.</p>}
         {comments.map((c) => (
-          <div key={c.id} className="rounded-xl border border-border bg-surface p-4">
-            <p className="text-[13px] text-text-muted">@user{c.n}</p>
-            <p className="whitespace-pre-wrap font-serif">{c.content}</p>
+          <div key={c.id} className="flex gap-3 border-b border-border pb-4">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-muted text-xs font-bold text-accent" aria-hidden="true">RC</div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">@user{c.n}</p>
+              <p className="whitespace-pre-wrap font-serif">{c.content}</p>
+            </div>
           </div>
         ))}
         <form action={addComment} className="space-y-2" key={comments.length}>
           {hidden}
-          <label className="block">Komentar
+          <label className="block">Tulis tanggapan
             <textarea name="content" required maxLength={1500} rows={3} className={field} />
           </label>
-          <button className="btn btn-primary">Kirim Komentar</button>
+          <button className="btn btn-primary">Kirim tanggapan</button>
         </form>
       </section>
 
       {(await searchParams).dilaporkan ? (
-        <p role="status" className="text-success">Laporan terkirim.</p>
+        <p role="status" className="mt-6 text-success">Laporan terkirim.</p>
       ) : (
-        <details>
+        <details className="mt-8">
           <summary className="btn text-text-muted">Laporkan cerita</summary>
           <form action={reportStory} className="mt-2 space-y-2">
             {hidden}
