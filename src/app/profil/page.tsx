@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { db, viewer } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Profil", robots: { index: false, follow: false } };
 
 type StoryRow = { id: number; title: string; private: boolean };
