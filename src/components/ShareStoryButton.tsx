@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-export default function ShareStoryButton({ storyId, compact = false }: { storyId: number; compact?: boolean }) {
+export default function ShareStoryButton({ storyId }: { storyId: number; compact?: boolean }) {
   const [status, setStatus] = useState("");
   async function share() {
     const url = `${window.location.origin}/share/${String(storyId).padStart(6, "0")}`;
