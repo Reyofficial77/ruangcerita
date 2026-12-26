@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import StoryForm, { field } from "@/components/StoryForm";
+import StoryForm from "@/components/StoryForm";
 import ShareStoryButton from "@/components/ShareStoryButton";
 import { addComment, deleteStory, reportStory, toggleSupport, updateStory } from "@/lib/actions";
 import { db, viewer } from "@/lib/db";
 
+const field = "min-h-11 w-full rounded-lg border border-border-control bg-surface px-3 py-2";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ dilaporkan?: string }> };
 
 async function getStoryId(params: Props["params"]) {
@@ -46,7 +47,7 @@ export default async function Page({ params, searchParams }: Props) {
     <article className="mx-auto max-w-[680px] break-words">
       <div className="mb-5 flex items-center justify-between gap-3">
         <Link href="/cerita" className="text-sm font-semibold text-text-muted hover:text-accent">← Kembali ke Cerita</Link>
-        { !s.private && <ShareStoryButton storyId={id} /> }
+        {!s.private && <ShareStoryButton storyId={id} />}
       </div>
       <div className="mb-4 flex items-center gap-3 text-sm text-text-muted">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-muted text-xs font-bold text-accent" aria-hidden="true">RC</span>
