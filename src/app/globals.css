@@ -1,20 +1,23 @@
 @import "tailwindcss";
 
-/* Token warna dari DESIGN.md: light-dark(light, dark) */
+/* RuangCerita — editorial theme: warm paper in light mode, quiet forest ink in dark mode. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f7f9fb, #121820);
-  --surface: light-dark(#fcfdfe, #1a222c);
-  --surface-muted: light-dark(#edf2f7, #222c38);
-  --text: light-dark(#1c2733, #e6ebf1);
-  --text-muted: light-dark(#52606f, #a3b0be);
-  --border: light-dark(#dde4ec, #2c3845);
-  --border-control: light-dark(#738294, #687a8e);
-  --accent: light-dark(#2f5d8c, #8db8e8);
-  --accent-hover: light-dark(#264c73, #a6c8ee);
-  --on-accent: light-dark(#fcfdfe, #0f1a26);
-  --danger: light-dark(#a63a32, #f0a099);
-  --success: light-dark(#2f6b4f, #8fcfae);
+  --bg: light-dark(#f5f1e9, #141a18);
+  --surface: light-dark(#fffdf8, #1d2622);
+  --surface-muted: light-dark(#eee8dc, #27332d);
+  --surface-raised: light-dark(#ffffff, #25312b);
+  --text: light-dark(#252b26, #edf0e8);
+  --text-muted: light-dark(#6e746b, #aeb9ad);
+  --border: light-dark(#e2dacb, #35443a);
+  --border-control: light-dark(#aaa18f, #65766a);
+  --accent: light-dark(#a94f37, #e28a6c);
+  --accent-hover: light-dark(#8f402d, #f0a084);
+  --on-accent: light-dark(#fffaf4, #241812);
+  --danger: light-dark(#a33d35, #f0a098);
+  --success: light-dark(#356b50, #91c9a4);
+  --shadow-soft: light-dark(0 12px 36px rgb(56 43 27 / 7%), 0 14px 40px rgb(0 0 0 / 20%));
+  --header-bg: light-dark(rgb(255 253 248 / 88%), rgb(20 26 24 / 88%));
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -23,6 +26,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-raised: var(--surface-raised);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
@@ -37,17 +41,45 @@
 }
 
 @layer base {
-  body { background: var(--bg); color: var(--text); line-height: 1.6; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  * { border-color: var(--border); }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-[1080px] px-4 lg:px-8; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-colors duration-150 active:translate-y-px; }
-  .btn-primary { @apply bg-accent text-on-accent hover:bg-accent-hover; }
-  .btn-secondary { @apply border border-border-control text-text hover:bg-surface-muted; }
+  .container-page { @apply mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8; }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all duration-200 active:translate-y-px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-secondary {
+    border: 1px solid var(--border-control);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: var(--surface-muted); border-color: var(--accent); }
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+  }
+  .eyebrow { color: var(--accent); @apply text-xs font-bold uppercase tracking-[0.16em]; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
