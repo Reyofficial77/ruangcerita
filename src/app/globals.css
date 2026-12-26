@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
-/* RuangCerita — editorial theme: warm paper in light mode, quiet forest ink in dark mode. */
+/* RuangCerita palette: 60% base, 30% surfaces, 10% electric-blue accent. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f5f1e9, #141a18);
-  --surface: light-dark(#fffdf8, #1d2622);
-  --surface-muted: light-dark(#eee8dc, #27332d);
-  --surface-raised: light-dark(#ffffff, #25312b);
-  --text: light-dark(#252b26, #edf0e8);
-  --text-muted: light-dark(#6e746b, #aeb9ad);
-  --border: light-dark(#e2dacb, #35443a);
-  --border-control: light-dark(#aaa18f, #65766a);
-  --accent: light-dark(#a94f37, #e28a6c);
-  --accent-hover: light-dark(#8f402d, #f0a084);
-  --on-accent: light-dark(#fffaf4, #241812);
-  --danger: light-dark(#a33d35, #f0a098);
-  --success: light-dark(#356b50, #91c9a4);
-  --shadow-soft: light-dark(0 12px 36px rgb(56 43 27 / 7%), 0 14px 40px rgb(0 0 0 / 20%));
-  --header-bg: light-dark(rgb(255 253 248 / 88%), rgb(20 26 24 / 88%));
+  --bg: light-dark(#f1f4f9, #171c27);
+  --surface: light-dark(#e5ebf4, #222a39);
+  --surface-muted: light-dark(#dce4f0, #2a3446);
+  --surface-raised: light-dark(#edf1f8, #303b50);
+  --text: light-dark(#202b3c, #edf2fb);
+  --text-muted: light-dark(#65738a, #aab7cc);
+  --border: light-dark(#d2dbe8, #3a465b);
+  --border-control: light-dark(#aebbd0, #596982);
+  --accent: light-dark(#2563eb, #60a5fa);
+  --accent-hover: light-dark(#1d4ed8, #82b6ff);
+  --on-accent: light-dark(#ffffff, #101b30);
+  --danger: light-dark(#b42336, #ff8996);
+  --success: light-dark(#18794e, #72d6a4);
+  --shadow-soft: light-dark(0 12px 36px rgb(35 55 85 / 8%), 0 14px 40px rgb(0 0 0 / 24%));
+  --header-bg: light-dark(rgb(241 244 249 / 88%), rgb(23 28 39 / 88%));
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -67,7 +67,7 @@
   .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
   .btn-secondary {
     border: 1px solid var(--border-control);
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--text);
   }
   .btn-secondary:hover { background: var(--surface-muted); border-color: var(--accent); }
